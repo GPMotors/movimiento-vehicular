@@ -524,21 +524,35 @@
       border: 1px solid #bfdbfe;
     }
 
-    /* ================= PDF TEMPLATE (A4 1 PÁGINA) ================= */
+   /* ================= PDF TEMPLATE (A4 1 PÁGINA) ================= */
     #pdf-wrapper {
-      position: fixed;
-      left: 0;
+      position: absolute;
+      left: -9999px;
       top: 0;
       width: 794px;
       background: #ffffff;
-      opacity: 0;
+      opacity: 1;
       pointer-events: none;
-      z-index: -9999;
+    }
+
+    body.pdf-mode {
+      background: #ffffff !important;
+      padding: 0 !important;
+      margin: 0 !important;
+    }
+
+    body.pdf-mode .topbar,
+    body.pdf-mode .container {
+      display: none !important;
     }
 
     #pdf-wrapper.rendering-pdf {
-      opacity: 1;
-      z-index: 9999;
+      position: static !important;
+      left: auto !important;
+      top: auto !important;
+      width: 794px !important;
+      margin: 0 !important;
+      opacity: 1 !important;
     }
 
     #pdf-document {
@@ -1793,14 +1807,18 @@
       }
     }
 
-    async function generatePDFFile(data) {
+async function generatePDFFile(data) {
       populatePDFTemplate(data);
       const wrapper = document.getElementById("pdf-wrapper");
       const element = document.getElementById("pdf-document");
       const filename = `GP_MOVIMIENTO_${data.PLACA}_${data.FECHA}.pdf`;
 
+      const prevScrollY = window.scrollY;
+      document.body.classList.add("pdf-mode");
       wrapper.classList.add("rendering-pdf");
-      await new Promise(resolve => requestAnimationFrame(() => setTimeout(resolve, 120)));
+      window.scrollTo(0, 0);
+
+      await new Promise(resolve => requestAnimationFrame(() => setTimeout(resolve, 150)));
 
       const opt = {
         margin: 0,
@@ -1812,6 +1830,9 @@
           logging: false,
           scrollX: 0,
           scrollY: 0,
+          x: 0,
+          y: 0,
+          width: 794,
           windowWidth: 794
         },
         jsPDF: { unit: "pt", format: "a4", orientation: "portrait" }
@@ -1821,6 +1842,8 @@
         await html2pdf().set(opt).from(element).save();
       } finally {
         wrapper.classList.remove("rendering-pdf");
+        document.body.classList.remove("pdf-mode");
+        window.scrollTo(0, prevScrollY);
       }
     }
 
