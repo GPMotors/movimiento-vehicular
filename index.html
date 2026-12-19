@@ -673,7 +673,7 @@
     }
 
     .pdf-table td {
-      padding: 4.5px 8px;
+      padding: 3.8px 8px;
       border-bottom: 1px solid #e2e8f0;
       border-right: 1px solid #e2e8f0;
       font-size: 10.5px;
@@ -732,7 +732,7 @@
     .pdf-signatures {
       display: table;
       width: 100%;
-      margin-top: 22px;
+      margin-top: 56px;
       table-layout: fixed;
     }
 
@@ -964,8 +964,30 @@
               <input type="text" id="gastoHonorarios" inputmode="numeric" placeholder="$ 0" />
             </div>
             <div class="field">
-              <label for="gastoSoat">SOAT / Prorrateo (COP)</label>
+              <label for="gastoSoat">SOAT (COP)</label>
               <input type="text" id="gastoSoat" inputmode="numeric" placeholder="$ 0" />
+            </div>
+          </div>
+
+          <div class="grid-2" style="margin-top: 12px;">
+            <div class="field">
+              <label for="gastoTecno">Tecno (COP)</label>
+              <input type="text" id="gastoTecno" inputmode="numeric" placeholder="$ 0" />
+            </div>
+            <div class="field">
+              <label for="gastoPrenda">Inscripción de prenda (COP)</label>
+              <input type="text" id="gastoPrenda" inputmode="numeric" placeholder="$ 0" />
+            </div>
+          </div>
+
+          <div class="grid-2" style="margin-top: 12px;">
+            <div class="field">
+              <label for="gastoPeritaje">Peritaje (COP)</label>
+              <input type="text" id="gastoPeritaje" inputmode="numeric" placeholder="$ 0" />
+            </div>
+            <div class="field">
+              <label for="gastoTodoRiesgo">Seguro todo riesgo (COP)</label>
+              <input type="text" id="gastoTodoRiesgo" inputmode="numeric" placeholder="$ 0" />
             </div>
           </div>
         </div>
@@ -1054,10 +1076,20 @@
           </div>
         </div>
 
+        <div class="field" style="margin-top: 14px; padding-top: 12px; border-top: 1px solid #f1f5f9;">
+          <label for="valorSeparacion">Valor de separación del vehículo (COP) <span class="opt-tag">Abono inicial</span></label>
+          <input type="text" id="valorSeparacion" inputmode="numeric" placeholder="$ 0" />
+          <div class="helper-text">Dinero recibido para separar el vehículo; se descuenta del saldo neto a pagar en cualquier medio de pago.</div>
+        </div>
+
         <div class="summary-card" style="margin-top: 10px;">
           <div class="summary-row">
             <span>Menos vehículo en parte de pago (Retoma):</span>
             <span id="prevRetomaDescuento">$ 0</span>
+          </div>
+          <div class="summary-row">
+            <span>Menos separación del vehículo:</span>
+            <span id="prevSeparacionDescuento">$ 0</span>
           </div>
           <div class="summary-row saldo-neto">
             <span>SALDO NETO A PAGAR POR EL CLIENTE:</span>
@@ -1297,8 +1329,24 @@
                 <td style="text-align:right;"><span class="pdf-val" id="pdfGastoHonorarios">$ 0</span></td>
               </tr>
               <tr>
-                <td><span class="pdf-val" style="font-weight:600;">SOAT / Prorrateo</span></td>
+                <td><span class="pdf-val" style="font-weight:600;">SOAT</span></td>
                 <td style="text-align:right;"><span class="pdf-val" id="pdfGastoSoat">$ 0</span></td>
+              </tr>
+              <tr>
+                <td><span class="pdf-val" style="font-weight:600;">Tecno</span></td>
+                <td style="text-align:right;"><span class="pdf-val" id="pdfGastoTecno">$ 0</span></td>
+              </tr>
+              <tr>
+                <td><span class="pdf-val" style="font-weight:600;">Inscripción de prenda</span></td>
+                <td style="text-align:right;"><span class="pdf-val" id="pdfGastoPrenda">$ 0</span></td>
+              </tr>
+              <tr>
+                <td><span class="pdf-val" style="font-weight:600;">Peritaje</span></td>
+                <td style="text-align:right;"><span class="pdf-val" id="pdfGastoPeritaje">$ 0</span></td>
+              </tr>
+              <tr>
+                <td><span class="pdf-val" style="font-weight:600;">Seguro todo riesgo</span></td>
+                <td style="text-align:right;"><span class="pdf-val" id="pdfGastoTodoRiesgo">$ 0</span></td>
               </tr>
               <tr style="background:#f1f5f9;">
                 <td><span class="pdf-val">TOTAL GASTOS TRASPASO</span></td>
@@ -1332,6 +1380,10 @@
                 <td><span class="pdf-val" style="color:#1d4ed8;">(-) Vehículo en retoma</span></td>
                 <td style="text-align:right;"><span class="pdf-val" style="color:#1d4ed8;" id="pdfResumenRetoma">- $ 0</span></td>
               </tr>
+              <tr id="pdfRowSeparacionDescuento">
+                <td><span class="pdf-val" style="color:#15803d;">(-) Separación vehículo</span></td>
+                <td style="text-align:right;"><span class="pdf-val" style="color:#15803d;" id="pdfResumenSeparacion">- $ 0</span></td>
+              </tr>
               <tr style="background:#fef2f2;">
                 <td><span class="pdf-val" style="color:#991b1b;">SALDO NETO A PAGAR</span></td>
                 <td style="text-align:right;"><span class="pdf-val-money" id="pdfSaldoAPagar">$ 0</span></td>
@@ -1346,12 +1398,16 @@
         <div class="pdf-section-title" id="pdfPagoTitle">6. Forma de Pago y Financiación</div>
         <table class="pdf-table">
           <tr>
-            <td style="width: 50%;">
+            <td style="width: 34%;">
               <span class="pdf-lbl">Modalidad de Pago</span>
               <span class="pdf-val" id="pdfModalidadPago">-</span>
             </td>
-            <td style="width: 50%;">
-              <span class="pdf-lbl">Banco / Financiera (Crédito Vehicular)</span>
+            <td style="width: 33%;">
+              <span class="pdf-lbl">Separación del Vehículo</span>
+              <span class="pdf-val" style="color:#15803d;" id="pdfPagoSeparacion">$ 0</span>
+            </td>
+            <td style="width: 33%;">
+              <span class="pdf-lbl">Banco / Financiera (Crédito)</span>
               <span class="pdf-val" id="pdfBanco">No aplica (Contado)</span>
             </td>
           </tr>
@@ -1360,7 +1416,7 @@
               <span class="pdf-lbl">Valor Pagado de Contado</span>
               <span class="pdf-val" id="pdfMontoContado">$ 0</span>
             </td>
-            <td>
+            <td colspan="2">
               <span class="pdf-lbl">Valor a Financiar (Desembolso Crédito)</span>
               <span class="pdf-val" style="color:#1d4ed8;" id="pdfMontoCredito">$ 0</span>
             </td>
@@ -1432,13 +1488,18 @@
       const gTraspaso = parseCOPZero(document.getElementById("gastoTraspaso").value);
       const gHonorarios = parseCOPZero(document.getElementById("gastoHonorarios").value);
       const gSoat = parseCOPZero(document.getElementById("gastoSoat").value);
+      const gTecno = parseCOPZero(document.getElementById("gastoTecno").value);
+      const gPrenda = parseCOPZero(document.getElementById("gastoPrenda").value);
+      const gPeritaje = parseCOPZero(document.getElementById("gastoPeritaje").value);
+      const gTodoRiesgo = parseCOPZero(document.getElementById("gastoTodoRiesgo").value);
 
-      const totalGastos = gImpuesto + gTraspaso + gHonorarios + gSoat;
+      const totalGastos = gImpuesto + gTraspaso + gHonorarios + gSoat + gTecno + gPrenda + gPeritaje + gTodoRiesgo;
       const totalNegocio = vVenta + totalGastos;
 
       const tieneRetoma = document.querySelector('input[name="tieneRetoma"]:checked').value;
       const vRetoma = tieneRetoma === "Sí" ? parseCOPZero(document.getElementById("retomaValor").value) : 0;
-      const saldoNeto = Math.max(0, totalNegocio - vRetoma);
+      const vSeparacion = parseCOPZero(document.getElementById("valorSeparacion").value);
+      const saldoNeto = Math.max(0, totalNegocio - vRetoma - vSeparacion);
 
       return {
         vVenta,
@@ -1446,9 +1507,14 @@
         gTraspaso,
         gHonorarios,
         gSoat,
+        gTecno,
+        gPrenda,
+        gPeritaje,
+        gTodoRiesgo,
         totalGastos,
         totalNegocio,
         vRetoma,
+        vSeparacion,
         saldoNeto
       };
     }
@@ -1459,6 +1525,7 @@
       document.getElementById("prevTotalGastos").textContent = formatCOPMoney(t.totalGastos);
       document.getElementById("prevTotalNegocio").textContent = formatCOPMoney(t.totalNegocio);
       document.getElementById("prevRetomaDescuento").textContent = t.vRetoma > 0 ? "- " + formatCOPMoney(t.vRetoma) : "$ 0";
+      document.getElementById("prevSeparacionDescuento").textContent = t.vSeparacion > 0 ? "- " + formatCOPMoney(t.vSeparacion) : "$ 0";
       document.getElementById("saldoRestanteText").textContent = formatCOPMoney(t.saldoNeto);
       document.getElementById("mixtaSaldoRef").textContent = formatCOPMoney(t.saldoNeto);
 
@@ -1483,6 +1550,11 @@
     formatCOPInput(document.getElementById("gastoTraspaso"), updateAllTotalsPreview);
     formatCOPInput(document.getElementById("gastoHonorarios"), updateAllTotalsPreview);
     formatCOPInput(document.getElementById("gastoSoat"), updateAllTotalsPreview);
+    formatCOPInput(document.getElementById("gastoTecno"), updateAllTotalsPreview);
+    formatCOPInput(document.getElementById("gastoPrenda"), updateAllTotalsPreview);
+    formatCOPInput(document.getElementById("gastoPeritaje"), updateAllTotalsPreview);
+    formatCOPInput(document.getElementById("gastoTodoRiesgo"), updateAllTotalsPreview);
+    formatCOPInput(document.getElementById("valorSeparacion"), updateAllTotalsPreview);
     formatCOPInput(document.getElementById("retomaValor"), updateAllTotalsPreview);
 
     // Autocompletado inteligente en modalidad Mixta (Crédito y de contado)
@@ -1701,10 +1773,15 @@
         GASTO_TRASPASO: totals.gTraspaso,
         GASTO_HONORARIOS: totals.gHonorarios,
         GASTO_SOAT: totals.gSoat,
+        GASTO_TECNO: totals.gTecno,
+        GASTO_PRENDA: totals.gPrenda,
+        GASTO_PERITAJE: totals.gPeritaje,
+        GASTO_TODO_RIESGO: totals.gTodoRiesgo,
         TOTAL_GASTOS: totals.totalGastos,
         TOTAL_NEGOCIO: totals.totalNegocio,
         TIENE_RETOMA: tieneRetoma,
         ...retomaData,
+        VALOR_SEPARACION: totals.vSeparacion,
         SALDO_A_PAGAR: totals.saldoNeto,
         MODALIDAD_PAGO: modalidadPago,
         BANCO_CREDITO: bancoFinal,
@@ -1761,6 +1838,10 @@
       document.getElementById("pdfGastoTraspaso").textContent = formatCOPMoney(data.GASTO_TRASPASO);
       document.getElementById("pdfGastoHonorarios").textContent = formatCOPMoney(data.GASTO_HONORARIOS);
       document.getElementById("pdfGastoSoat").textContent = formatCOPMoney(data.GASTO_SOAT);
+      document.getElementById("pdfGastoTecno").textContent = formatCOPMoney(data.GASTO_TECNO);
+      document.getElementById("pdfGastoPrenda").textContent = formatCOPMoney(data.GASTO_PRENDA);
+      document.getElementById("pdfGastoPeritaje").textContent = formatCOPMoney(data.GASTO_PERITAJE);
+      document.getElementById("pdfGastoTodoRiesgo").textContent = formatCOPMoney(data.GASTO_TODO_RIESGO);
       document.getElementById("pdfTotalGastos").textContent = formatCOPMoney(data.TOTAL_GASTOS);
 
       // Resumen del negocio
@@ -1774,10 +1855,12 @@
       }
       document.getElementById("pdfResumenGastos").textContent = formatCOPMoney(data.TOTAL_GASTOS);
       document.getElementById("pdfTotalNegocio").textContent = formatCOPMoney(data.TOTAL_NEGOCIO);
+      document.getElementById("pdfResumenSeparacion").textContent = data.VALOR_SEPARACION > 0 ? "- " + formatCOPMoney(data.VALOR_SEPARACION) : "$ 0";
       document.getElementById("pdfSaldoAPagar").textContent = formatCOPMoney(data.SALDO_A_PAGAR);
 
       // Pago
       document.getElementById("pdfModalidadPago").textContent = data.MODALIDAD_PAGO;
+      document.getElementById("pdfPagoSeparacion").textContent = formatCOPMoney(data.VALOR_SEPARACION);
       document.getElementById("pdfBanco").textContent = data.BANCO_CREDITO === "No aplica" ? "No aplica (Contado)" : data.BANCO_CREDITO;
 
       const rowMixta = document.getElementById("pdfRowMixtaDetalle");
@@ -1971,6 +2054,11 @@ async function generatePDFFile(data) {
       document.getElementById("gastoTraspaso").value = rec.GASTO_TRASPASO ? formatCOPMoney(rec.GASTO_TRASPASO) : "";
       document.getElementById("gastoHonorarios").value = rec.GASTO_HONORARIOS ? formatCOPMoney(rec.GASTO_HONORARIOS) : "";
       document.getElementById("gastoSoat").value = rec.GASTO_SOAT ? formatCOPMoney(rec.GASTO_SOAT) : "";
+      document.getElementById("gastoTecno").value = rec.GASTO_TECNO ? formatCOPMoney(rec.GASTO_TECNO) : "";
+      document.getElementById("gastoPrenda").value = rec.GASTO_PRENDA ? formatCOPMoney(rec.GASTO_PRENDA) : "";
+      document.getElementById("gastoPeritaje").value = rec.GASTO_PERITAJE ? formatCOPMoney(rec.GASTO_PERITAJE) : "";
+      document.getElementById("gastoTodoRiesgo").value = rec.GASTO_TODO_RIESGO ? formatCOPMoney(rec.GASTO_TODO_RIESGO) : "";
+      document.getElementById("valorSeparacion").value = rec.VALOR_SEPARACION ? formatCOPMoney(rec.VALOR_SEPARACION) : "";
 
       const retomaVal = rec.TIENE_RETOMA === "Sí" ? "Sí" : "No";
       const retomaRadio = document.querySelector(`input[name="tieneRetoma"][value="${retomaVal}"]`);
